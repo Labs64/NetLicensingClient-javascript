@@ -7,6 +7,7 @@ on:
       - '**.md'      # Skip CI when only docs/readmes change
   pull_request:
     branches: [ "master" ]
+  workflow_call:
 
 # Cancel in-progress CI runs if new commits are pushed to the same PR/branch
 concurrency:
@@ -23,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false # Prevents all versions from cancelling if just one fails
       matrix:
-        node-version: [22.23.4, 24.22.1]
+        node-version: [22.23.4, 24.22.1, 26.15.0]
 
     steps:
       - name: Checkout repository
@@ -43,18 +44,24 @@ jobs:
 
       # ── Lint & Verify ───────────────────────────────────────────────────────
       # We only need to lint and check outdated dependencies on ONE Node version 
-      # to save duplicate work and runner minutes. Node 24 is the current LTS.
+      # to save duplicate work and runner minutes.
       - name: Lint typecheck
-        if: matrix.node-version == '24.x'
+        if: matrix.node-version == '24.22.1'
         run: npm run lint:typecheck
 
       - name: Check outdated dependencies
-        if: matrix.node-version == '24.x'
+        if: matrix.node-version == '24.22.1'
         run: npm outdated || true
 
       # ── Test & Build (Runs on all Node versions) ────────────────────────────
       - name: Run tests
+        if: matrix.node-version != '24.22.1'
         run: npm run test
+
+      # Same tests, with the coverage gate (90% of the lines)
+      - name: Run tests with the coverage gate
+        if: matrix.node-version == '24.22.1'
+        run: npm run test:coverage
 
       - name: Build distribution
         run: npm run build --if-present
@@ -67,3 +74,32 @@ jobs:
         run: |
           node -e "require('netlicensing-client')"
           node --input-type=module -e "await import('netlicensing-client')"
+
+  demo:
+    name: Demo against the live demo account
+    needs: build
+    runs-on: ubuntu-latest
+    # the demo account is shared: one demo run at a time
+    concurrency: netlicensing-js-demo
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24.22.1
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build distribution
+        run: npm run build
+
+      # Creates and deletes entities on the public demo account; exits non-zero if a cleanup fails
+      - name: Run the demo
+        run: npm run demo

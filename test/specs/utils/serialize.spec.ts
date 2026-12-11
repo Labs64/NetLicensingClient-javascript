@@ -31,7 +31,7 @@ describe('serialize', () => {
     const result = serialize(obj);
     expect(result).toEqual({
       name: 'Test',
-      value: '', // undefined should become an empty string
+      // undefined is left out, so the server keeps the value
     });
   });
 
@@ -56,7 +56,7 @@ describe('serialize', () => {
     const obj = { nullValue: null };
     const result = serialize(obj);
     expect(result).toEqual({
-      nullValue: 'null', // null should be converted to the string 'null'
+      // null is left out, so the server keeps the value
     });
   });
 

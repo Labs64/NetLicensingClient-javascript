@@ -7,7 +7,6 @@
 const TransactionStatus = Object.freeze({
   PENDING: 'PENDING',
   CLOSED: 'CLOSED',
-  CANCELLED: 'CANCELLED',
 });
 
 export default TransactionStatus;

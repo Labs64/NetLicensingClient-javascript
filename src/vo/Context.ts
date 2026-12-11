@@ -72,6 +72,9 @@ class Context implements ContextInstance {
     return (this.apiKey || def) as string | D;
   }
 
+  /**
+   * @deprecated This client does not verify signatures, so the key is stored and never used.
+   */
   setPublicKey(publicKey: string): this {
     this.publicKey = publicKey;
     return this;

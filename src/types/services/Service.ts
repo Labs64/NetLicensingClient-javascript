@@ -14,6 +14,8 @@ export interface RequestConfig {
   onInfo?: (info: Info[]) => void;
   onResponse?: (response: AxiosResponse) => void;
   axiosInstance?: AxiosRequestClient;
+  /** Value of the Accept header. Default: application/json. With another value the body is returned as text. */
+  accept?: string;
 }
 
 export interface IService {

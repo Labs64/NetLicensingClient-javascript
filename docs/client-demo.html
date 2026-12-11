@@ -27,8 +27,11 @@
         }
     </script>
 
-    <!-- Load latest NetLicensing Client from unpkg -->
-    <script src="https://unpkg.com/netlicensing-client@latest/dist/index.global.js"></script>
+    <!-- Load a pinned release of the NetLicensing Client from unpkg. Update the version and the hash after a release:
+         echo sha384-$(curl -sL https://unpkg.com/netlicensing-client@VERSION/dist/index.global.js | openssl dgst -sha384 -binary | openssl base64 -A) -->
+    <script src="https://unpkg.com/netlicensing-client@2.0.7/dist/index.global.js"
+            integrity="sha384-rCPu8I3d0VxZx5STNdi1KwtKZHn3Lcnh2M218aydIxeroCgcIatDSHisH9qwlRL+"
+            crossorigin="anonymous"></script>
 
     <!-- Load your demo logic (Ensure this matches your local file name) -->
     <script src="client-demo.js"></script>

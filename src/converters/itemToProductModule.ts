@@ -19,6 +19,10 @@ export default <T extends object = ProductModuleProps>(item?: Item) =>
       name: 'string',
       licensingModel: 'string',
       productNumber: 'string',
+      // properties of the licensing models
+      maxCheckoutValidity: 'number',
+      yellowThreshold: 'number',
+      redThreshold: 'number',
       inUse: 'boolean',
     }),
   );

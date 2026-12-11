@@ -39,6 +39,7 @@ export interface ContextInstance extends ContextConfig {
 
   getApiKey<D = undefined>(def?: D): string | D;
 
+  /** @deprecated This client does not verify signatures, so the key is stored and never used. */
   setPublicKey(publicKey: string): this;
 
   getPublicKey<D = undefined>(def?: D): string | D;

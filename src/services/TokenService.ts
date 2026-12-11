@@ -1,5 +1,5 @@
 /**
- * JS representation of the Token Service. See NetLicensingAPI for details:
+ * JS representation of the Token Service. See:
  * https://netlicensing.io/wiki/token-services
  *
  * @author    Labs64 <netlicensing@labs64.com>
@@ -28,6 +28,7 @@ import { PageInstance } from '@/types/vo/Page';
 
 // utils
 import { encode } from '@/utils/filter';
+import { segment } from '@/utils/path';
 import { ensureNotEmpty, ensureNotNull } from '@/utils/validation';
 
 // vo
@@ -38,11 +39,11 @@ const type = Constants.Token.TYPE;
 
 const tokenService: ITokenService = {
   /**
-   * Gets token by its number.See NetLicensingAPI for details:
+   * Gets token by its number. See:
    * @see https://netlicensing.io/wiki/token-services#get-token
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * the token number
    * @param number
@@ -60,20 +61,21 @@ const tokenService: ITokenService = {
   ): Promise<TokenEntity<SavedTokenProps<T>>> {
     ensureNotEmpty(number, 'number');
 
-    const response = await Service.get(context, `${endpoint}/${number}`, {}, config);
+    const response = await Service.get(context, `${endpoint}/${segment(number)}`, {}, config);
     const item = response.data.items?.item.find((v) => v.type === type);
 
     return itemToToken<SavedTokenProps<T>>(item);
   },
 
   /**
-   * Returns tokens of a vendor.See NetLicensingAPI for details:
+   * Returns tokens of a vendor. See:
    * @see https://netlicensing.io/wiki/token-services#tokens-list
    *
    * determines the vendor on whose behalf the call is performed
    * @param context Context
    *
-   * reserved for the future use, must be omitted / set to NULL
+   * (optional) filter, an object or a ';'-separated 'key=value' text. Keys: page, items, sortorder, sortdirection
+   * and the properties of the entity. A key or value cannot contain ';' and a key cannot contain '='.
    * @param filter string|undefined|null
    *
    * (optional) service request config
@@ -104,7 +106,7 @@ const tokenService: ITokenService = {
   },
 
   /**
-   * Creates new token.See NetLicensingAPI for details:
+   * Creates new token. See:
    * @see https://netlicensing.io/wiki/token-services#create-token
    *
    * determines the vendor on whose behalf the call is performed
@@ -133,11 +135,11 @@ const tokenService: ITokenService = {
   },
 
   /**
-   * Delete token by its number.See NetLicensingAPI for details:
+   * Delete token by its number. See:
    * @see https://netlicensing.io/wiki/token-services#delete-token
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    *  the token number
    * @param number string
@@ -148,7 +150,8 @@ const tokenService: ITokenService = {
    * (optional) service request config
    * @param config
    *
-   * return boolean state of delete in promise
+   * the response in promise: NetLicensing answers a delete with 204, and refuses a missing entity with an
+   * NlicError (HTTP 400, NotFoundException)
    * @returns {Promise}
    */
   delete(
@@ -159,7 +162,7 @@ const tokenService: ITokenService = {
   ): Promise<AxiosResponse<NlicResponse>> {
     ensureNotEmpty(number, 'number');
 
-    return Service.delete(context, `${endpoint}/${number}`, { forceCascade: Boolean(forceCascade) }, config);
+    return Service.delete(context, `${endpoint}/${segment(number)}`, { forceCascade: Boolean(forceCascade) }, config);
   },
 };
 

@@ -4,12 +4,15 @@
  * @link      https://netlicensing.io
  * @copyright 2017 Labs64 NetLicensing
  */
+import { AxiosResponse } from 'axios';
 import { SavedTransactionProps, TransactionEntity, TransactionProps } from '@/types/entities/Transaction';
 import { RequestConfig } from '@/types/services/Service';
 import { ContextInstance } from '@/types/vo/Context';
 import { PageInstance } from '@/types/vo/Page';
 
 export interface ITransactionService {
+  sendOrderConfirmation(context: ContextInstance, number: string, config?: RequestConfig): Promise<AxiosResponse>;
+
   get<T extends object = TransactionProps>(
     context: ContextInstance,
     number: string,

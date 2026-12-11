@@ -1,5 +1,4 @@
 const NetLicensingDemo = async () => {
-  try {
   const {
     Context,
     LicenseType,
@@ -33,6 +32,12 @@ const NetLicensingDemo = async () => {
   const licenseeNumber = numberWithPrefix('I', randomNumber);
   const licenseNumber = numberWithPrefix('L', randomNumber);
 
+  // What the demo has created and not deleted yet. Deleting the product also deletes its modules, templates,
+  // licensees and licenses; tokens are not deleted with it.
+  const created = { product: false, apiKey: null, shopToken: null };
+  let ok = true;
+
+  try {
   // region ********* Utilities
 
   console.log('==> UtilityService');
@@ -53,6 +58,7 @@ const NetLicensingDemo = async () => {
   console.log('==> ProductService');
 
   console.log('ProductService.create() :', await ProductService.create(context, product));
+  created.product = true;
   console.log('ProductService.get() :', await ProductService.get(context, productNumber));
   console.log('ProductService.list() :', await ProductService.list(context));
 
@@ -60,9 +66,11 @@ const NetLicensingDemo = async () => {
 
   console.log('ProductService.update() :', await ProductService.update(context, productNumber, product));
   console.log('ProductService.delete()', await ProductService.delete(context, productNumber, true));
+  created.product = false;
   console.log('ProductService.list() :', await ProductService.list(context));
   // Recreate Product for later use
   const createdProduct = await ProductService.create(context, product);
+  created.product = true;
 
   // endregion
 
@@ -196,6 +204,7 @@ const NetLicensingDemo = async () => {
 
   const apiKey = await TokenService.create(context, token);
 
+  created.apiKey = apiKey.getNumber();
   context.setApiKey(apiKey.getNumber());
 
   console.log('TokenService.create(APIKEY) :', apiKey);
@@ -205,9 +214,11 @@ const NetLicensingDemo = async () => {
 
   const shopToken = await TokenService.create(context, token);
 
+  created.shopToken = shopToken.getNumber();
   console.log('TokenService.create(SHOP) :', shopToken);
   console.log('TokenService.list(SHOP) :', await TokenService.list(context, 'tokenType=SHOP'));
   console.log('TokenService.delete() :', await TokenService.delete(context, shopToken.getNumber()));
+  created.shopToken = null;
   console.log('TokenService.list(SHOP) :', await TokenService.list(context, 'tokenType=SHOP'));
 
   // endregion
@@ -290,7 +301,7 @@ const NetLicensingDemo = async () => {
 
   await LicenseeService.transfer(context, licensee.getNumber(), transferLicenseeWithApiKey.getNumber());
 
-  context.setSecurityMode(NetLicensing.Constants.BASIC_AUTHENTICATION);
+  context.setSecurityMode(SecurityMode.BASIC_AUTHENTICATION);
 
   console.log(
     'LicenseeService.list(transfer) :',
@@ -299,13 +310,9 @@ const NetLicensingDemo = async () => {
 
   // endregion
 
-  // region ********* CleanUp
-
   console.log('All done ✅');
-    await ProductService.delete(context, productNumber, true);
-  // endregion
-
   } catch (error) {
+    ok = false;
     console.error('❌ NetLicensing API Error:');
 
     // Check if it's an Axios/API response error
@@ -316,8 +323,40 @@ const NetLicensingDemo = async () => {
       // Standard JS/Network error
       console.error(error.message || error);
     }
+  } finally {
+    // region ********* CleanUp
+    // runs after a failure too, and with the vendor's credentials: an API key cannot delete tokens
+    context.setSecurityMode(SecurityMode.BASIC_AUTHENTICATION);
+
+    const cleanUp = async (what, remove) => {
+      try {
+        await remove();
+      } catch (error) {
+        ok = false;
+        console.error(`❌ Could not delete ${what}:`, error.message || error);
+      }
+    };
+
+    if (created.shopToken) {
+      await cleanUp('the shop token', () => TokenService.delete(context, created.shopToken));
+    }
+
+    if (created.apiKey) {
+      await cleanUp('the API key', () => TokenService.delete(context, created.apiKey));
+    }
+
+    if (created.product) {
+      await cleanUp('the product', () => ProductService.delete(context, productNumber, true));
+    }
+    // endregion
   }
+
+  return ok;
 };
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = NetLicensingDemo;
+}
 
 function numberWithPrefix(prefix, number) {
   return prefix.concat(number).concat('-DEMO');

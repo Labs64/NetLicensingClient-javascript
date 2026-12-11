@@ -16,6 +16,17 @@ export interface IUtilityService {
 
   listLicensingModels(context: ContextInstance, config?: RequestConfig): Promise<PageInstance<LicensingModelValues[]>>;
 
+  listCurrencies(context: ContextInstance, config?: RequestConfig): Promise<PageInstance<string[]>>;
+
+  renderPricingTable(context: ContextInstance, productModuleNumber: string, config?: RequestConfig): Promise<string>;
+
+  getReport(
+    context: ContextInstance,
+    reportName: string,
+    filter?: Record<string, string | boolean | number> | string | null,
+    config?: RequestConfig,
+  ): Promise<Record<string, unknown>>;
+
   listCountries(
     context: ContextInstance,
     filter?: Record<string, string | boolean | number> | string | null,

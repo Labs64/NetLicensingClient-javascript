@@ -7,7 +7,8 @@ export type ItemToObjectCastMap = Record<string, CastType>;
 const extractProperties = (properties?: { name: string; value: string }[], castMap: ItemToObjectCastMap = {}) => {
   const result: Record<string, unknown> = {};
   properties?.forEach(({ name, value }) => {
-    result[name] = cast(value, castMap[name]);
+    // every value is text on the wire: only the properties named in the cast map are converted
+    result[name] = cast(value, castMap[name] ?? 'string');
   });
   return result;
 };

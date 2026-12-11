@@ -30,7 +30,7 @@ import serialize from '@/utils/serialize';
  * always true for transactions
  * @property boolean active
  *
- * Status of transaction. "CANCELLED", "CLOSED", "PENDING".
+ * Status of transaction. "CLOSED", "PENDING".
  * @property string status
  *
  * "SHOP". AUTO transaction for internal use only.

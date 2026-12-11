@@ -8,6 +8,11 @@ import { AxiosResponse } from 'axios';
 
 // types
 import { NlicResponse } from '@/types/api/response';
+import {
+  LicenseTemplateEntity,
+  LicenseTemplateProps,
+  SavedLicenseTemplateProps,
+} from '@/types/entities/LicenseTemplate';
 import { ProductEntity, ProductProps, SavedProductProps } from '@/types/entities/Product';
 import { RequestConfig } from '@/types/services/Service';
 import { ContextInstance } from '@/types/vo/Context';
@@ -38,6 +43,14 @@ export interface IProductService {
     product: ProductEntity<T>,
     config?: RequestConfig,
   ): Promise<ProductEntity<SavedProductProps<T>>>;
+
+  resolveDiscount(
+    context: ContextInstance,
+    productNumber: string,
+    promoCode: string,
+    cartTotal?: string | number,
+    config?: RequestConfig,
+  ): Promise<LicenseTemplateEntity<SavedLicenseTemplateProps<LicenseTemplateProps>>>;
 
   delete(
     context: ContextInstance,

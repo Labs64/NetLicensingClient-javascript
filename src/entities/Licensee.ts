@@ -86,7 +86,17 @@ const Licensee = function <T extends object>(properties: LicenseeProps<T> = {} a
     },
 
     serialize(this: void): Record<string, string> {
-      return serialize(props, { ignore: ['inUse'] });
+      const { aliases, ...rest } = props as { aliases?: unknown };
+      const map = serialize(rest, { ignore: ['inUse'] });
+
+      // aliases are one comma-separated text on the wire
+      if (Array.isArray(aliases)) {
+        map.aliases = aliases.join(',');
+      } else if (typeof aliases === 'string') {
+        map.aliases = aliases;
+      }
+
+      return map;
     },
   };
 

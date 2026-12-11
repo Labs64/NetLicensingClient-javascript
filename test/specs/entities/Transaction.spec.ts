@@ -79,8 +79,8 @@ describe('Transaction entity', () => {
     transaction.status = TransactionStatus.CLOSED;
     expectEntityProp(transaction, 'status', TransactionStatus.CLOSED);
 
-    transaction.set('status', TransactionStatus.CANCELLED);
-    expectEntityProp(transaction, 'status', TransactionStatus.CANCELLED);
+    transaction.set('status', TransactionStatus.PENDING);
+    expectEntityProp(transaction, 'status', TransactionStatus.PENDING);
 
     transaction.setProperty('status', TransactionStatus.PENDING);
     expectEntityProp(transaction, 'status', TransactionStatus.PENDING);

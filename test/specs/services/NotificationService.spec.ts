@@ -220,7 +220,7 @@ describe('NotificationService', () => {
       expect(response.status).toBe(204);
 
       // eslint-disable-next-line @typescript-eslint/unbound-method
-      expect(Service.delete).toHaveBeenCalledWith(context, `${endpoint}/${number}`, { forceCascade: true }, config);
+      expect(Service.delete).toHaveBeenCalledWith(context, `${endpoint}/${number}`, {}, config);
     });
   });
 });

@@ -244,7 +244,7 @@ describe('LicenseeService', () => {
         .filter(({ type }) => type === Constants.Validation.TYPE)
         .map(({ props }) => ({
           productModuleNumber: props.productModuleNumber,
-          valid: JSON.parse(props.valid || '') as boolean,
+          valid: props.valid, // the text the server sent
         }));
 
       expect(Object.values(result.validations)).toEqual(expected);
