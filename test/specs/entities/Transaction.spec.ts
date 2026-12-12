@@ -271,6 +271,7 @@ describe('Transaction entity', () => {
       grandTotal: '12.5',
       discount: '2.2',
       currency: 'EUR',
+      paymentMethod: PaymentMethodEnum.PAYPAL,
     });
   });
 });
