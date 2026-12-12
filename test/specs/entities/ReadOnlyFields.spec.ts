@@ -29,7 +29,7 @@ describe('response-only fields', () => {
   it.each(Object.keys(converters))('are not sent back: %s', (type) => {
     const { required, readOnly, sent } = (fields as unknown as Record<string, Case>)[type];
     const properties = { number: 'X-1', ...required, ...readOnly, ...sent, myCustom: 'keep' };
-    const item = { type, property: Object.entries(properties).map(([name, value]) => ({ name, value })) };
+    const item = { type, property: Object.entries(properties).map(([name, value]) => ({ name, value })), list: [] };
     const convert = converters[type as keyof typeof converters];
 
     const form = convert(item).serialize();
