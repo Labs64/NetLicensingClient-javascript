@@ -22,10 +22,12 @@ const NetLicensingDemo = async () => {
     Service,
   } = NetLicensing;
 
-  // The gateway in front of NetLicensing answers an HTML 403 when the shared demo account writes too often.
-  // Such a request never reached NetLicensing, so it is safe to repeat. A 403 from NetLicensing itself
-  // (a permission error) is not retried. The waits outlast the ten minutes the throttling lasts.
+  // A 403 without a NetLicensing message is taken to come from the gateway in front of NetLicensing, which
+  // throttles frequent writes to the shared demo account. The assumption, not verified, is that the gateway
+  // rejects such a request before NetLicensing handles it, so that repeating it duplicates nothing.
+  // A permission error carries a message and is not retried. The waits add up to eleven and a half minutes.
   const retryThrottled = (http) => ({
+    retriesThrottled: true,
     request: async (config) => {
       for (const seconds of [30, 60, 120, 240, 240]) {
         try {
@@ -41,12 +43,16 @@ const NetLicensingDemo = async () => {
     },
   });
   // setAxiosInstance is missing in older releases of the client
-  if (Service && Service.setAxiosInstance) Service.setAxiosInstance(retryThrottled(Service.getAxiosInstance()));
+  // the instance is global: wrap it once, however often the demo runs
+  if (Service && Service.setAxiosInstance && !Service.getAxiosInstance().retriesThrottled) {
+    Service.setAxiosInstance(retryThrottled(Service.getAxiosInstance()));
+  }
 
   // your own vendor account from the environment (npm run demo), or the public demo account
   const env = typeof process !== 'undefined' ? process.env : {};
 
   const context = Context();
+  if (env.NETLICENSING_BASE_URL) context.setBaseUrl(env.NETLICENSING_BASE_URL);
   context.setUsername(env.NETLICENSING_USERNAME || 'demo');
   context.setPassword(env.NETLICENSING_PASSWORD || 'demo');
 
