@@ -19,11 +19,42 @@ const NetLicensingDemo = async () => {
     LicenseService,
     PaymentMethodService,
     TokenService,
+    Service,
   } = NetLicensing;
 
+  // A 403 without a NetLicensing message is taken to come from the gateway in front of NetLicensing, which
+  // throttles frequent writes to the shared demo account. The assumption, not verified, is that the gateway
+  // rejects such a request before NetLicensing handles it, so that repeating it duplicates nothing.
+  // A permission error carries a message and is not retried. The waits add up to eleven and a half minutes.
+  const retryThrottled = (http) => ({
+    retriesThrottled: true,
+    request: async (config) => {
+      for (const seconds of [30, 60, 120, 240, 240]) {
+        try {
+          return await http.request(config);
+        } catch (error) {
+          const { status, headers } = error.response || {};
+          if (status !== 403 || !String(headers['content-type']).includes('html')) throw error;
+          console.log(`Throttled by the gateway, retrying in ${seconds} s`);
+          await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+        }
+      }
+      return http.request(config);
+    },
+  });
+  // setAxiosInstance is missing in older releases of the client
+  // the instance is global: wrap it once, however often the demo runs
+  if (Service && Service.setAxiosInstance && !Service.getAxiosInstance().retriesThrottled) {
+    Service.setAxiosInstance(retryThrottled(Service.getAxiosInstance()));
+  }
+
+  // your own vendor account from the environment (npm run demo), or the public demo account
+  const env = typeof process !== 'undefined' ? process.env : {};
+
   const context = Context();
-  context.setUsername('demo');
-  context.setPassword('demo');
+  if (env.NETLICENSING_BASE_URL) context.setBaseUrl(env.NETLICENSING_BASE_URL);
+  context.setUsername(env.NETLICENSING_USERNAME || 'demo');
+  context.setPassword(env.NETLICENSING_PASSWORD || 'demo');
 
   const randomNumber = Math.random().toString(36).slice(2);
   const productNumber = numberWithPrefix('P', randomNumber);
