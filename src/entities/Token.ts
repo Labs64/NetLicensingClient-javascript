@@ -150,7 +150,7 @@ const Token = function <T extends object = object>(properties: TokenProps<T> = {
     },
 
     serialize(this: void): Record<string, string> {
-      return serialize(props, { ignore: ['shopURL'] });
+      return serialize(props, { ignore: ['shopURL', 'vendorNumber', 'oAuth', 'customerPortalURL'] });
     },
   };
 

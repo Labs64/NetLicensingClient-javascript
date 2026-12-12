@@ -152,6 +152,8 @@ describe('Bundle', () => {
       price: 66.99,
       currency: 'EUR',
       licenseTemplateNumbers: ['LT1', 'LT2'],
+      productNumber: 'P1',
+      staleLicenseTemplateNumbers: ['OLD'],
     });
 
     expect(bundle.serialize()).toStrictEqual({

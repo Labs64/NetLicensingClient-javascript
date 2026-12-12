@@ -152,7 +152,9 @@ const Transaction = function <T extends object>(
       delete clone.dateCreated;
       delete clone.dateClosed;
 
-      return serialize(clone, { ignore: ['licenseTransactionJoins', 'inUse'] });
+      return serialize(clone, {
+        ignore: ['licenseTransactionJoins', 'inUse', 'paymentMethod', 'datecreated', 'dateclosed'],
+      });
     },
   };
 
