@@ -75,6 +75,19 @@ jobs:
           node -e "require('netlicensing-client')"
           node --input-type=module -e "await import('netlicensing-client')"
 
+  # The check branch protection requires. The matrix jobs report "build (<version>)", which changes with every
+  # Node update.
+  build-result:
+    name: build
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail unless every build passed
+        env:
+          RESULT: ${{ needs.build.result }}
+        run: test "$RESULT" = success
+
   demo:
     name: Demo against the live demo account
     needs: build
