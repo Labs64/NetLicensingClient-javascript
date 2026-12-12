@@ -3,11 +3,24 @@ import itemToObject from '@/converters/itemToObject';
 import type { Item } from '@/types/api/response';
 
 describe('itemToObject', () => {
+  it('keeps every value as text unless the cast map names it', () => {
+    const item = {
+      property: [
+        { name: 'id', value: '007' },
+        { name: 'active', value: 'true' },
+        { name: 'phone', value: '+4917012345' },
+        { name: 'meta', value: '{"a":1}' },
+      ],
+    } as Item;
+
+    expect(itemToObject(item)).toEqual({ id: '007', active: 'true', phone: '+4917012345', meta: '{"a":1}' });
+  });
+
   it('returns empty object when item is not provided', () => {
     expect(itemToObject()).toEqual({});
   });
 
-  it('casts properties in auto mode', () => {
+  it('casts properties in auto mode when asked to', () => {
     const item = {
       property: [
         { name: 'id', value: '1' },
@@ -18,7 +31,7 @@ describe('itemToObject', () => {
       ],
     } as Item;
 
-    expect(itemToObject(item)).toEqual({
+    expect(itemToObject(item, { id: 'auto', active: 'auto', price: 'auto', version: 'auto', meta: 'auto', code: 'auto', enabled: 'auto', title: 'string' })).toEqual({
       id: 1,
       active: true,
       price: 19.99,
@@ -50,7 +63,7 @@ describe('itemToObject', () => {
       ],
     } as Item;
 
-    expect(itemToObject(item)).toEqual({
+    expect(itemToObject(item, { id: 'auto', active: 'auto', price: 'auto', version: 'auto', meta: 'auto', code: 'auto', enabled: 'auto', title: 'string' })).toEqual({
       id: 10,
       features: [
         {
@@ -155,7 +168,7 @@ describe('itemToObject', () => {
       ],
     } as Item;
 
-    const result = itemToObject<Product>(item);
+    const result = itemToObject<Product>(item, { id: 'auto', active: 'auto', version: 'auto' });
 
     expect(result).toEqual({
       id: 5,
@@ -184,7 +197,7 @@ describe('itemToObject', () => {
       ],
     } as Item;
 
-    expect(itemToObject(item)).toEqual({
+    expect(itemToObject(item, { id: 'auto', active: 'auto', price: 'auto', version: 'auto', meta: 'auto', code: 'auto', enabled: 'auto', title: 'string' })).toEqual({
       id: 1,
       groups: [
         {
@@ -200,7 +213,7 @@ describe('itemToObject', () => {
     });
   });
 
-  it('casts non-canonical numeric strings in auto mode', () => {
+  it('casts non-canonical numeric strings in auto mode when asked to', () => {
     const item = {
       property: [
         { name: 'version', value: '1.0' },
@@ -209,7 +222,7 @@ describe('itemToObject', () => {
       ],
     } as Item;
 
-    expect(itemToObject(item)).toEqual({
+    expect(itemToObject(item, { version: 'auto', padded: 'auto', scientific: 'auto' })).toEqual({
       version: 1,
       padded: 1,
       scientific: 1000,

@@ -11,9 +11,9 @@ import type { NlicResponse } from '@/types/api/response';
 import type { AxiosRequestClient, RequestConfig } from '@/types/services/Service';
 import { ContextInstance } from '@/types/vo/Context';
 
-// package.json
-import pkg from '../../../package.json';
-const packageVersion = (pkg as { version: string }).version;
+// the version of package.json, injected by tsup and vitest (see tsup.config.ts and vitest.config.mjs)
+declare const __NLIC_VERSION__: string;
+const packageVersion = __NLIC_VERSION__;
 
 // service
 import { getAxiosInstance, setLastResponse, setInfo } from './instance';
@@ -27,7 +27,7 @@ export default async (
   config?: RequestConfig,
 ): Promise<AxiosResponse<NlicResponse>> => {
   const headers: Record<string, string> = {
-    Accept: 'application/json',
+    Accept: config?.accept || 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
   };
 
@@ -39,8 +39,8 @@ export default async (
   const req: AxiosRequestConfig = {
     method,
     headers,
-    url: encodeURI(`${context.getBaseUrl()}/${endpoint}`),
-    responseType: 'json',
+    url: `${context.getBaseUrl()}/${endpoint}`,
+    responseType: config?.accept ? 'text' : 'json',
     transformRequest: (d: unknown, h: AxiosRequestHeaders) => {
       if (h['Content-Type'] === 'application/x-www-form-urlencoded') {
         return toQueryString(d as Record<string, unknown>);

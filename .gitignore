@@ -6,3 +6,4 @@ npm-debug.log
 .idea
 dist/
 test/coverage/lcov-report/index.html
+coverage/

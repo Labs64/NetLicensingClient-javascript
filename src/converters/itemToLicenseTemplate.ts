@@ -24,6 +24,11 @@ export default <T extends object = LicenseTemplateProps>(item?: Item) =>
       hidden: 'boolean',
       hideLicenses: 'boolean',
       productModuleNumber: 'string',
+      // properties of the licensing models
+      gracePeriod: 'boolean',
+      timeVolume: 'number',
+      maxSessions: 'number',
+      quantity: 'number',
       inUse: 'boolean',
     }),
   );

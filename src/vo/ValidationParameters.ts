@@ -64,6 +64,10 @@ class ValidationParameters implements ValidationParametersInstance {
     return (this.licenseeProperties[key] || def) as string | D;
   }
 
+  /**
+   * Sends forOfflineUse=true with the validation. This client does not verify signatures and does not keep
+   * a response for later, so it cannot validate offline by itself.
+   */
   setForOfflineUse(forOfflineUse: boolean): this {
     this.forOfflineUse = forOfflineUse;
     return this;

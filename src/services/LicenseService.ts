@@ -1,5 +1,5 @@
 /**
- * JS representation of the License Service. See NetLicensingAPI for details:
+ * JS representation of the License Service. See:
  * https://netlicensing.io/wiki/license-services
  *
  * @author    Labs64 <netlicensing@labs64.com>
@@ -28,6 +28,7 @@ import { PageInstance } from '@/types/vo/Page';
 
 // utils
 import { encode } from '@/utils/filter';
+import { segment } from '@/utils/path';
 import { ensureNotEmpty, ensureNotNull } from '@/utils/validation';
 
 // vo
@@ -38,11 +39,11 @@ const type = Constants.License.TYPE;
 
 const licenseService: ILicenseService = {
   /**
-   * Gets license by its number.See NetLicensingAPI for details:
+   * Gets license by its number. See:
    * @see https://netlicensing.io/wiki/license-services#get-license
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * the license number
    * @param number string
@@ -60,20 +61,21 @@ const licenseService: ILicenseService = {
   ): Promise<LicenseEntity<SavedLicenseProps<T>>> {
     ensureNotEmpty(number, 'number');
 
-    const response = await Service.get(context, `${endpoint}/${number}`, {}, config);
+    const response = await Service.get(context, `${endpoint}/${segment(number)}`, {}, config);
     const item = response.data.items?.item.find((v) => v.type === type);
 
     return itemToLicense<SavedLicenseProps<T>>(item);
   },
 
   /**
-   * Returns licenses of a vendor.See NetLicensingAPI for details:
+   * Returns licenses of a vendor. See:
    * @see https://netlicensing.io/wiki/license-services#licenses-list
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
-   * reserved for the future use, must be omitted / set to NULL
+   * (optional) filter, an object or a ';'-separated 'key=value' text. Keys: page, items, sortorder, sortdirection
+   * and the properties of the entity. A key or value cannot contain ';' and a key cannot contain '='.
    * @param filter string|undefined
    *
    * (optional) service request config
@@ -104,11 +106,11 @@ const licenseService: ILicenseService = {
   },
 
   /**
-   * Creates new license object with given properties.See NetLicensingAPI for details:
+   * Creates new license object with given properties. See:
    * @see https://netlicensing.io/wiki/license-services#create-license
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * parent licensee to which the new license is to be added
    * @param licenseeNumber string
@@ -124,7 +126,7 @@ const licenseService: ILicenseService = {
    *
    * non-null properties will be taken for the new object, null properties will either stay null, or will
    * be set to a default value, depending on property.
-   * @param license NetLicensing.License
+   * @param license License
    *
    * (optional) service request config
    * @param config
@@ -163,11 +165,11 @@ const licenseService: ILicenseService = {
   },
 
   /**
-   * Updates license properties.See NetLicensingAPI for details:
+   * Updates license properties. See:
    * @see https://netlicensing.io/wiki/license-services#update-license
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * license number
    * @param number string
@@ -177,7 +179,7 @@ const licenseService: ILicenseService = {
    * @param transactionNumber string|null
    *
    * non-null properties will be updated to the provided values, null properties will stay unchanged.
-   * @param license NetLicensing.License
+   * @param license License
    *
    * (optional) service request config
    * @param config
@@ -201,20 +203,20 @@ const licenseService: ILicenseService = {
       data.transactionNumber = transactionNumber;
     }
 
-    const response = await Service.post(context, `${endpoint}/${number}`, data, config);
+    const response = await Service.post(context, `${endpoint}/${segment(number)}`, data, config);
     const item = response.data.items?.item.find((v) => v.type === type);
 
     return itemToLicense<SavedLicenseProps<T>>(item);
   },
 
   /**
-   * Deletes license.See NetLicensingAPI for details:
+   * Deletes license. See:
    * @see https://netlicensing.io/wiki/license-services#delete-license
    *
    * When any license is deleted, corresponding transaction is created automatically.
    *
    *  determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * license number
    * @param number string
@@ -225,7 +227,8 @@ const licenseService: ILicenseService = {
    * (optional) service request config
    * @param config
    *
-   * return boolean state of delete in promise
+   * the response in promise: NetLicensing answers a delete with 204, and refuses a missing entity with an
+   * NlicError (HTTP 400, NotFoundException)
    * @returns {Promise}
    */
   delete(
@@ -236,7 +239,7 @@ const licenseService: ILicenseService = {
   ): Promise<AxiosResponse<NlicResponse>> {
     ensureNotEmpty(number, 'number');
 
-    return Service.delete(context, `${endpoint}/${number}`, { forceCascade: Boolean(forceCascade) }, config);
+    return Service.delete(context, `${endpoint}/${segment(number)}`, { forceCascade: Boolean(forceCascade) }, config);
   },
 };
 

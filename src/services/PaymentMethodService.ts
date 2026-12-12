@@ -23,6 +23,7 @@ import { PageInstance } from '@/types/vo/Page';
 
 // utils
 import { encode } from '@/utils/filter';
+import { segment } from '@/utils/path';
 import { ensureNotEmpty, ensureNotNull } from '@/utils/validation';
 
 // vo
@@ -33,11 +34,11 @@ const type = Constants.PaymentMethod.TYPE;
 
 const paymentMethodService: IPaymentMethodService = {
   /**
-   * Gets payment method by its number.See NetLicensingAPI for details:
+   * Gets payment method by its number. See:
    * @see https://netlicensing.io/wiki/payment-method-services#get-payment-method
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * the payment method number
    * @param number string
@@ -55,21 +56,22 @@ const paymentMethodService: IPaymentMethodService = {
   ): Promise<PaymentMethodEntity<SavedPaymentMethodProps<T>>> {
     ensureNotEmpty(number, 'number');
 
-    const response = await Service.get(context, `${endpoint}/${number}`, {}, config);
+    const response = await Service.get(context, `${endpoint}/${segment(number)}`, {}, config);
     const item = response.data.items?.item.find((v) => v.type === type);
 
     return itemToPaymentMethod<SavedPaymentMethodProps<T>>(item);
   },
 
   /**
-   * Returns payment methods of a vendor.See NetLicensingAPI for details:
+   * Returns payment methods of a vendor. See:
    * @see https://netlicensing.io/wiki/payment-method-services#payment-methods-list
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
-   * reserved for the future use, must be omitted / set to NULL
-   * @param filter string|null
+   * (optional) filter, an object or a ';'-separated 'key=value' text. Keys: page, items, sortorder, sortdirection
+   * and the properties of the entity. A key or value cannot contain ';' and a key cannot contain '='.
+   * @param filter object | string | null
    *
    * (optional) service request config
    * @param config
@@ -99,17 +101,17 @@ const paymentMethodService: IPaymentMethodService = {
   },
 
   /**
-   * Updates payment method properties.See NetLicensingAPI for details:
+   * Updates payment method properties. See:
    * @see https://netlicensing.io/wiki/payment-method-services#update-payment-method
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * the payment method number
    * @param number string
    *
    * non-null properties will be updated to the provided values, null properties will stay unchanged.
-   * @param paymentMethod NetLicensing.PaymentMethod
+   * @param paymentMethod PaymentMethod
    *
    * (optional) service request config
    * @param config
@@ -126,7 +128,7 @@ const paymentMethodService: IPaymentMethodService = {
     ensureNotEmpty(number, 'number');
     ensureNotNull(paymentMethod, 'paymentMethod');
 
-    const response = await Service.post(context, `${endpoint}/${number}`, paymentMethod.serialize(), config);
+    const response = await Service.post(context, `${endpoint}/${segment(number)}`, paymentMethod.serialize(), config);
     const item = response.data.items?.item.find((v) => v.type === type);
 
     return itemToPaymentMethod<SavedPaymentMethodProps<T>>(item);

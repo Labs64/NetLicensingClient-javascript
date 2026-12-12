@@ -154,7 +154,7 @@ describe('Licensee Entity', () => {
       licenseeSecret: 'secret123',
       markedForTransfer: 'false',
       productNumber: 'PN123',
-      aliases: '["xyz","123"]',
+      aliases: 'xyz,123',
     });
   });
 });

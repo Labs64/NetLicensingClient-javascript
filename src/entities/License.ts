@@ -154,7 +154,7 @@ const License = function <T extends object>(properties: LicenseProps<T> = {} as 
     },
 
     serialize(this: void): Record<string, string> {
-      return serialize(props, { ignore: ['inUse'] });
+      return serialize(props, { ignore: ['inUse', 'price', 'currency', 'productModuleNumber'] });
     },
   };
 

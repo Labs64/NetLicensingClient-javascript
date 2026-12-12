@@ -15,6 +15,7 @@ import { ProductDiscountEntity } from '@/types/entities/ProductDiscount';
 
 export default <T extends object = ProductProps>(item?: Item) => {
   const props = itemToObject<Record<string, unknown>>(item, {
+    active: 'boolean',
     number: 'string',
     name: 'string',
     version: 'string',
@@ -22,6 +23,10 @@ export default <T extends object = ProductProps>(item?: Item) => {
     licensingInfo: 'string',
     licenseeAutoCreate: 'boolean',
     inUse: 'boolean',
+    // fields of the nested discounts
+    totalPrice: 'number',
+    amountFix: 'number',
+    amountPercent: 'number',
   });
 
   const discounts: ProductDiscountEntity[] | undefined = props.discount as ProductDiscountEntity[] | undefined;

@@ -42,6 +42,7 @@ export interface IBundleService {
   delete(
     context: ContextInstance,
     number: string,
+    /** @deprecated ignored: NetLicensing has no forceCascade for this entity */
     forceCascade?: boolean,
     config?: RequestConfig,
   ): Promise<AxiosResponse<NlicResponse>>;

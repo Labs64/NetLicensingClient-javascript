@@ -179,7 +179,7 @@ describe('BundleService', () => {
 
       expect(response.status).toBe(204);
 
-      expect(Service.delete).toHaveBeenCalledWith(context, `${endpoint}/${number}`, { forceCascade: true }, config);
+      expect(Service.delete).toHaveBeenCalledWith(context, `${endpoint}/${number}`, {}, config);
     });
   });
 

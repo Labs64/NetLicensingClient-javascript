@@ -1,5 +1,5 @@
 /**
- * Licensee Service. See NetLicensingAPI for details:
+ * Licensee Service. See:
  * https://netlicensing.io/wiki/licensee-services
  *
  * @author    Labs64 <netlicensing@labs64.com>
@@ -31,6 +31,7 @@ import { ValidationResultsInstance as IValidationResults } from '@/types/vo/Vali
 
 // utils
 import { encode } from '@/utils/filter';
+import { segment } from '@/utils/path';
 import { ensureNotEmpty, ensureNotNull } from '@/utils/validation';
 
 // vo
@@ -44,11 +45,11 @@ const type = Constants.Licensee.TYPE;
 
 const licenseeService: ILicenseeService = {
   /**
-   * Gets licensee by its number.See NetLicensingAPI for details:
+   * Gets licensee by its number. See:
    * @see https://netlicensing.io/wiki/licensee-services#get-licensee
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * the licensee number
    * @param number string
@@ -66,21 +67,22 @@ const licenseeService: ILicenseeService = {
   ): Promise<LicenseeEntity<SavedLicenseeProps<T>>> {
     ensureNotEmpty(number, 'number');
 
-    const response = await Service.get(context, `${endpoint}/${number}`, {}, config);
+    const response = await Service.get(context, `${endpoint}/${segment(number)}`, {}, config);
     const item = response.data.items?.item.find((v) => v.type === type);
 
     return itemToLicensee<SavedLicenseeProps<T>>(item);
   },
 
   /**
-   * Returns all licensees of a vendor.See NetLicensingAPI for details:
+   * Returns all licensees of a vendor. See:
    * @see https://netlicensing.io/wiki/licensee-services#licensees-list
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
-   * reserved for the future use, must be omitted / set to NULL
-   * @param filter string|null
+   * (optional) filter, an object or a ';'-separated 'key=value' text. Keys: page, items, sortorder, sortdirection
+   * and the properties of the entity. A key or value cannot contain ';' and a key cannot contain '='.
+   * @param filter object | string | null
    *
    * (optional) service request config
    * @param config
@@ -110,18 +112,18 @@ const licenseeService: ILicenseeService = {
   },
 
   /**
-   * Creates new licensee object with given properties.See NetLicensingAPI for details:
+   * Creates new licensee object with given properties. See:
    * @see https://netlicensing.io/wiki/licensee-services#create-licensee
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * parent product to which the new licensee is to be added
    * @param productNumber string
    *
    * non-null properties will be taken for the new object, null properties will either stay null, or will
    * be set to a default value, depending on property.
-   * @param licensee NetLicensing.Licensee
+   * @param licensee Licensee
    *
    * (optional) service request config
    * @param config
@@ -150,17 +152,17 @@ const licenseeService: ILicenseeService = {
   },
 
   /**
-   * Updates licensee properties.See NetLicensingAPI for details:
+   * Updates licensee properties. See:
    * @see https://netlicensing.io/wiki/licensee-services#update-licensee
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * licensee number
    * @param number string
    *
    * non-null properties will be updated to the provided values, null properties will stay unchanged.
-   * @param licensee NetLicensing.Licensee
+   * @param licensee Licensee
    *
    * (optional) service request config
    * @param config
@@ -177,18 +179,18 @@ const licenseeService: ILicenseeService = {
     ensureNotEmpty(number, 'number');
     ensureNotNull(licensee, 'licensee');
 
-    const response = await Service.post(context, `${endpoint}/${number}`, licensee.serialize(), config);
+    const response = await Service.post(context, `${endpoint}/${segment(number)}`, licensee.serialize(), config);
     const item = response.data.items?.item.find((v) => v.type === type);
 
     return itemToLicensee<SavedLicenseeProps<T>>(item);
   },
 
   /**
-   * Deletes licensee.See NetLicensingAPI for details:
+   * Deletes licensee. See:
    * @see https://netlicensing.io/wiki/licensee-services#delete-licensee
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * licensee number
    * @param number string
@@ -199,7 +201,8 @@ const licenseeService: ILicenseeService = {
    * (optional) service request config
    * @param config
    *
-   * return boolean state of delete in promise
+   * the response in promise: NetLicensing answers a delete with 204, and refuses a missing entity with an
+   * NlicError (HTTP 400, NotFoundException)
    * @returns {Promise}
    */
   delete(
@@ -210,24 +213,24 @@ const licenseeService: ILicenseeService = {
   ): Promise<AxiosResponse<NlicResponse>> {
     ensureNotEmpty(number, 'number');
 
-    return Service.delete(context, `${endpoint}/${number}`, { forceCascade: Boolean(forceCascade) }, config);
+    return Service.delete(context, `${endpoint}/${segment(number)}`, { forceCascade: Boolean(forceCascade) }, config);
   },
 
   /**
    * Validates active licenses of the licensee.
    * In the case of multiple product modules validation,
    * required parameters indexes will be added automatically.
-   * See NetLicensingAPI for details:
+   *. See:
    * @see https://netlicensing.io/wiki/licensee-services#validate-licensee
    *
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * licensee number
    * @param number string
    *
    * optional validation parameters. See ValidationParameters and licensing model documentation for
    * details.
-   * @param validationParameters NetLicensing.ValidationParameters.
+   * @param validationParameters ValidationParameters
    *
    * (optional) service request config
    * @param config
@@ -280,7 +283,7 @@ const licenseeService: ILicenseeService = {
       });
     }
 
-    const response = await Service.post(context, `${endpoint}/${number}/${endpointValidate}`, data, config);
+    const response = await Service.post(context, `${endpoint}/${segment(number)}/${endpointValidate}`, data, config);
 
     const validationResults = ValidationResults();
 
@@ -304,7 +307,7 @@ const licenseeService: ILicenseeService = {
    * @see https://netlicensing.io/wiki/licensee-services#transfer-licenses
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * the number of the licensee receiving licenses
    * @param number string
@@ -328,7 +331,7 @@ const licenseeService: ILicenseeService = {
 
     const data = { sourceLicenseeNumber };
 
-    return Service.post(context, `${endpoint}/${number}/${endpointTransfer}`, data, config);
+    return Service.post(context, `${endpoint}/${segment(number)}/${endpointTransfer}`, data, config);
   },
 };
 

@@ -1,5 +1,5 @@
 /**
- * JS representation of the Transaction Service. See NetLicensingAPI for details:
+ * JS representation of the Transaction Service. See:
  * https://netlicensing.io/wiki/transaction-services
  *
  * Transaction is created each time change to  LicenseService licenses happens. For instance licenses are
@@ -15,6 +15,8 @@
  * @link      https://netlicensing.io
  * @copyright 2017 Labs64 NetLicensing
  */
+import type { AxiosResponse } from 'axios';
+
 import Constants from '@/constants';
 
 // converters
@@ -33,6 +35,7 @@ import type { PageInstance } from '@/types/vo/Page';
 
 // utils
 import { encode } from '@/utils/filter';
+import { segment } from '@/utils/path';
 import { ensureNotEmpty, ensureNotNull } from '@/utils/validation';
 
 // vo
@@ -43,11 +46,11 @@ const type = Constants.Transaction.TYPE;
 
 const transactionService: ITransactionService = {
   /**
-   * Gets transaction by its number.See NetLicensingAPI for details:
+   * Gets transaction by its number. See:
    * @see https://netlicensing.io/wiki/transaction-services#get-transaction
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * the transaction number
    * @param number string
@@ -65,20 +68,21 @@ const transactionService: ITransactionService = {
   ): Promise<TransactionEntity<SavedTransactionProps<T>>> {
     ensureNotEmpty(number, 'number');
 
-    const response = await Service.get(context, `${endpoint}/${number}`, {}, config);
+    const response = await Service.get(context, `${endpoint}/${segment(number)}`, {}, config);
     const item = response.data.items?.item.find((v) => v.type === type);
 
     return itemToTransaction<SavedTransactionProps<T>>(item);
   },
 
   /**
-   * Returns all transactions of a vendor.See NetLicensingAPI for details:
+   * Returns all transactions of a vendor. See:
    * @see https://netlicensing.io/wiki/transaction-services#transactions-list
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
-   * reserved for the future use, must be omitted / set to NULL
+   * (optional) filter, an object or a ';'-separated 'key=value' text. Keys: page, items, sortorder, sortdirection
+   * and the properties of the entity. A key or value cannot contain ';' and a key cannot contain '='.
    * @param filter string
    *
    * (optional) service request config
@@ -109,15 +113,15 @@ const transactionService: ITransactionService = {
   },
 
   /**
-   * Creates new transaction object with given properties.See NetLicensingAPI for details:
+   * Creates new transaction object with given properties. See:
    * @see https://netlicensing.io/wiki/transaction-services#create-transaction
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * non-null properties will be taken for the new object, null properties will either stay null, or will
    * be set to a default value, depending on property.
-   * @param transaction NetLicensing.Transaction
+   * @param transaction Transaction
    *
    * (optional) service request config
    * @param config
@@ -139,17 +143,38 @@ const transactionService: ITransactionService = {
   },
 
   /**
-   * Updates transaction properties.See NetLicensingAPI for details:
+   * Sends the order confirmation e-mail of a transaction. This sends a real e-mail.
+   *
+   * determines the vendor on whose behalf the call is performed
+   * @param context Context
+   *
+   * transaction number
+   * @param number string
+   *
+   * (optional) service request config
+   * @param config
+   *
+   * the response in promise.
+   * @returns {Promise}
+   */
+  sendOrderConfirmation(context: ContextInstance, number: string, config?: RequestConfig): Promise<AxiosResponse> {
+    ensureNotEmpty(number, 'number');
+
+    return Service.get(context, `${endpoint}/${segment(number)}/sendorderconfirmation`, {}, config);
+  },
+
+  /**
+   * Updates transaction properties. See:
    * @see https://netlicensing.io/wiki/transaction-services#update-transaction
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * transaction number
    * @param number string
    *
    * non-null properties will be updated to the provided values, null properties will stay unchanged.
-   * @param transaction NetLicensing.Transaction
+   * @param transaction Transaction
    *
    * (optional) service request config
    * @param config
@@ -166,7 +191,7 @@ const transactionService: ITransactionService = {
     ensureNotEmpty(number, 'number');
     ensureNotNull(transaction, 'transaction');
 
-    const response = await Service.post(context, `${endpoint}/${number}`, transaction.serialize(), config);
+    const response = await Service.post(context, `${endpoint}/${segment(number)}`, transaction.serialize(), config);
     const item = response.data.items?.item.find((v) => v.type === type);
 
     return itemToTransaction<SavedTransactionProps<T>>(item);

@@ -1,5 +1,5 @@
 /**
- * JS representation of the ProductModule Service. See NetLicensingAPI for details:
+ * JS representation of the ProductModule Service. See:
  * https://netlicensing.io/wiki/product-module-services
  *
  * @author    Labs64 <netlicensing@labs64.com>
@@ -28,6 +28,7 @@ import { PageInstance } from '@/types/vo/Page';
 
 // utils
 import { encode } from '@/utils/filter';
+import { segment } from '@/utils/path';
 import { ensureNotEmpty, ensureNotNull } from '@/utils/validation';
 
 // vo
@@ -38,11 +39,11 @@ const type = Constants.ProductModule.TYPE;
 
 const productModuleService: IProductModuleService = {
   /**
-   * Gets product module by its number.See NetLicensingAPI for details:
+   * Gets product module by its number. See:
    * @see https://netlicensing.io/wiki/product-module-services#get-product-module
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * the product module number
    * @param number string
@@ -60,21 +61,22 @@ const productModuleService: IProductModuleService = {
   ): Promise<ProductModuleEntity<SavedProductModuleProps<T>>> {
     ensureNotEmpty(number, 'number');
 
-    const response = await Service.get(context, `${endpoint}/${number}`, {}, config);
+    const response = await Service.get(context, `${endpoint}/${segment(number)}`, {}, config);
     const item = response.data.items?.item.find((v) => v.type === type);
 
     return itemToProductModule<SavedProductModuleProps<T>>(item);
   },
 
   /**
-   * Returns products of a vendor.See NetLicensingAPI for details:
+   * Returns products of a vendor. See:
    * @see https://netlicensing.io/wiki/product-module-services#product-modules-list
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
-   * reserved for the future use, must be omitted / set to NULL
-   * @param filter string|null
+   * (optional) filter, an object or a ';'-separated 'key=value' text. Keys: page, items, sortorder, sortdirection
+   * and the properties of the entity. A key or value cannot contain ';' and a key cannot contain '='.
+   * @param filter object | string | null
    *
    * (optional) service request config
    * @param config
@@ -104,18 +106,18 @@ const productModuleService: IProductModuleService = {
   },
 
   /**
-   * Creates new product module object with given properties.See NetLicensingAPI for details:
+   * Creates new product module object with given properties. See:
    * @see https://netlicensing.io/wiki/product-module-services#create-product-module
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * parent product to which the new product module is to be added
    * @param productNumber string
    *
    * non-null properties will be taken for the new object, null properties will either stay null, or will
    * be set to a default value, depending on property.
-   * @param productModule NetLicensing.ProductModule
+   * @param productModule ProductModule
    *
    * (optional) service request config
    * @param config
@@ -144,17 +146,17 @@ const productModuleService: IProductModuleService = {
   },
 
   /**
-   * Updates product module properties.See NetLicensingAPI for details:
+   * Updates product module properties. See:
    * @see https://netlicensing.io/wiki/product-module-services#update-product-module
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * product module number
    * @param number string
    *
    * non-null properties will be updated to the provided values, null properties will stay unchanged.
-   * @param productModule NetLicensing.ProductModule
+   * @param productModule ProductModule
    *
    * (optional) service request config
    * @param config
@@ -171,18 +173,18 @@ const productModuleService: IProductModuleService = {
     ensureNotEmpty(number, 'number');
     ensureNotNull(productModule, 'productModule');
 
-    const response = await Service.post(context, `${endpoint}/${number}`, productModule.serialize(), config);
+    const response = await Service.post(context, `${endpoint}/${segment(number)}`, productModule.serialize(), config);
     const item = response.data.items?.item.find((v) => v.type === type);
 
     return itemToProductModule<SavedProductModuleProps<T>>(item);
   },
 
   /**
-   * Deletes product module.See NetLicensingAPI for details:
+   * Deletes product module. See:
    * @see https://netlicensing.io/wiki/product-module-services#delete-product-module
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * product module number
    * @param number string
@@ -193,7 +195,8 @@ const productModuleService: IProductModuleService = {
    * (optional) service request config
    * @param config
    *
-   * return boolean state of delete in promise
+   * the response in promise: NetLicensing answers a delete with 204, and refuses a missing entity with an
+   * NlicError (HTTP 400, NotFoundException)
    * @returns {Promise}
    */
   delete(
@@ -204,7 +207,7 @@ const productModuleService: IProductModuleService = {
   ): Promise<AxiosResponse<NlicResponse>> {
     ensureNotEmpty(number, 'number');
 
-    return Service.delete(context, `${endpoint}/${number}`, { forceCascade: Boolean(forceCascade) }, config);
+    return Service.delete(context, `${endpoint}/${segment(number)}`, { forceCascade: Boolean(forceCascade) }, config);
   },
 };
 

@@ -34,9 +34,11 @@ const context = Context({
 const parameters = ValidationParameters().setProductNumber('P001');
 const result = await LicenseeService.validate(context, 'customer-42', parameters);
 
-const licensed = String(result.getProductModuleValidation('M001')?.valid) === 'true';
+const licensed = result.getProductModuleValidation('M001')?.valid === 'true';
 console.log('licensed:', licensed);
 ```
+
+Every value of a validation is the text the server sent, so `valid` is `'true'` or `'false'`. This client does not verify signatures: it trusts the connection (HTTPS) and does not support offline validation.
 
 Replace `YOUR_API_KEY` with an [API key](https://netlicensing.io/wiki/security) (use the role `ROLE_APIKEY_LICENSEE` in software you ship), `P001` with your product number and `M001` with your product module number. `customer-42` is your own ID for the customer.
 
@@ -44,10 +46,9 @@ Replace `YOUR_API_KEY` with an [API key](https://netlicensing.io/wiki/security) 
 
 | Read | For |
 |---|---|
-| [JavaScript guide](https://netlicensing.io/wiki/javascript-software-licensing) | setup, model parameters, errors, signed responses |
+| [JavaScript guide](https://netlicensing.io/wiki/javascript-software-licensing) | setup, model parameters, errors |
 | [Licensing models](https://netlicensing.io/wiki/licensing-models) | Try & Buy, Subscription, Floating, Node-Locked and more |
 | [Security](https://netlicensing.io/wiki/security) | API keys and roles |
-| [Offline validation](https://netlicensing.io/wiki/offline-license-validation) | keep licensing without a connection |
 | [REST API](https://netlicensing.io/wiki/restful-api) | every operation and field |
 | [Browser demo source](https://github.com/Labs64/NetLicensingClient-javascript/tree/master/docs) | a web page using the client |
 

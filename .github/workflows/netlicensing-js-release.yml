@@ -1,5 +1,9 @@
 name: JavaScript Client - Release
 
+# Publishes the version to npm (trusted publishing), then commits the version bump, creates the tag and the GitHub
+# release. Start it by hand on master. After the run, edit the generated release notes into "New", "Fixed" and
+# "Behaviour change", or pass the notes in `release_notes`.
+
 on:
   workflow_dispatch:
     inputs:
@@ -8,24 +12,32 @@ on:
         required: true
         default: 'patch'
       release_notes:
-        description: 'Release notes — leave blank to auto-generate from commits/PRs'
+        description: 'Release notes in the sections New, Fixed, Behaviour change. Blank: generated from the pull requests'
         required: false
         type: string
 
 permissions:
-  contents: write
-  packages: write
-  id-token: write
+  contents: read
 
 jobs:
+  test:
+    uses: ./.github/workflows/netlicensing-js-ci.yml
+
   release:
+    needs: test
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment: npm-publish
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      # inputs reach the scripts through the environment, never through ${{ }} in the script text
+      VERSION_INPUT: ${{ inputs.version }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
       - name: Setup Node.js
@@ -38,80 +50,65 @@ jobs:
       # ── Guards ──────────────────────────────────────────────────────────────
       - name: Validate version input
         run: |
-          INPUT="${{ inputs.version }}"
           # Allow bump aliases OR strict semver (with optional pre-release label)
-          if echo "$INPUT" | grep -Pq '^(patch|minor|major)$'; then
-            echo "✅ Bump type: $INPUT"
-          elif echo "$INPUT" | grep -Pq '^\d+\.\d+\.\d+(-[\w.]+)?(\+[\w.]+)?$'; then
-            echo "✅ Explicit version: $INPUT"
+          if echo "$VERSION_INPUT" | grep -Pq '^(patch|minor|major)$'; then
+            echo "Bump type: $VERSION_INPUT"
+          elif echo "$VERSION_INPUT" | grep -Pq '^\d+\.\d+\.\d+(-[\w.]+)?(\+[\w.]+)?$'; then
+            echo "Explicit version: $VERSION_INPUT"
           else
-            echo "❌ '$INPUT' is neither a bump type (patch/minor/major) nor valid semver"
+            echo "'$VERSION_INPUT' is neither a bump type (patch/minor/major) nor valid semver"
             exit 1
           fi
 
       - name: Check version not already tagged
         run: |
-          INPUT="${{ inputs.version }}"
           # Only relevant for explicit versions — bump types resolve at npm version time
-          if echo "$INPUT" | grep -Pq '^\d+'; then
-            if git ls-remote --tags origin | grep -q "refs/tags/${INPUT}$"; then
-              echo "❌ Tag ${INPUT} already exists — bump the version or delete the tag first"
+          if echo "$VERSION_INPUT" | grep -Pq '^\d+'; then
+            if git ls-remote --tags origin | grep -q "refs/tags/${VERSION_INPUT}$"; then
+              echo "Tag ${VERSION_INPUT} already exists — bump the version or delete the tag first"
               exit 1
             fi
           fi
 
-      # ── Install & Verify ────────────────────────────────────────────────────
+      # ── Version, then build: the bundle reports the version it is published as ──
       - name: Install dependencies
         run: npm ci
 
-      - name: Check outdated dependencies
-        run: npm outdated || true  # Report only — never fail the release on this
+      - name: Set the version
+        id: bump
+        run: |
+          npm version "$VERSION_INPUT" --no-git-tag-version
+          echo "new_version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Lint and typecheck
+        run: npm run lint:typecheck
 
       - name: Run tests
         run: npm run test
 
-      - name: Lint typecheck
-        run: npm run lint:typecheck
-
-      # ── Build ───────────────────────────────────────────────────────────────
       - name: Build distribution
         run: npm run build
 
-      # ── Git: commit dist before versioning ──────────────────────────────────
-      # Committing dist/ separately keeps git history readable:
-      #   "chore: update build artifacts"  ← dist changes
-      #   "Release 3.2.1"                  ← version bump, this is what gets tagged
-      - name: Configure Git
-        run: |
-          git config user.name "${{ github.actor }}"
-          git config user.email "${{ github.actor }}@users.noreply.github.com"
-
-      - name: Commit build artifacts
-        run: |
-          git add .
-          git diff --quiet && git diff --staged --quiet \
-            || git commit -m "Update build artifacts for ${{ inputs.version }}"
-
-      # ── Version bump, tag & push ────────────────────────────────────────────
-      - name: Bump version and tag
-        id: bump
-        run: |
-          # 1. Pass the empty prefix directly via CLI flag (bypasses the npm bug)
-          npm version ${{ inputs.version }} --tag-version-prefix="" -m "Release %s"
-          
-          # 2. Extract the clean version directly from package.json
-          NEW_VERSION=$(node -p "require('./package.json').version")
-          
-          # 3. Save it to outputs and push
-          echo "new_version=$NEW_VERSION" >> $GITHUB_OUTPUT
-          git push --follow-tags
-
-      # ── Publish ─────────────────────────────────────────────────────────────
+      # ── Publish first: a failed publish leaves no tag behind ────────────────
+      # Trusted publishing needs npm 11.5.1 or newer; pinned so that a new npm cannot change the release
       - name: Update npm
-        run: npm install -g npm@latest
+        run: npm install -g npm@11.6.2
 
       - name: Publish to npm
         run: npm publish --provenance --access public
+
+      # ── Commit the version bump, tag and push ───────────────────────────────
+      - name: Commit, tag and push
+        env:
+          NEW_VERSION: ${{ steps.bump.outputs.new_version }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          git config user.name "$ACTOR"
+          git config user.email "$ACTOR@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "Release $NEW_VERSION"
+          git tag "$NEW_VERSION"
+          git push --follow-tags
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2

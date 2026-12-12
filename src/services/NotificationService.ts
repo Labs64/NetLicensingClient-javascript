@@ -1,5 +1,5 @@
 /**
- * JS representation of the Notification Service. See NetLicensingAPI for details:
+ * JS representation of the Notification Service. See:
  * https://netlicensing.io/wiki/notification-services
  *
  * @author    Labs64 <netlicensing@labs64.com>
@@ -28,6 +28,7 @@ import { PageInstance } from '@/types/vo/Page';
 
 // utils
 import { encode } from '@/utils/filter';
+import { segment } from '@/utils/path';
 import { ensureNotEmpty, ensureNotNull } from '@/utils/validation';
 
 // vo
@@ -38,11 +39,11 @@ const type = Constants.Notification.TYPE;
 
 const notificationService: INotificationService = {
   /**
-   * Gets notification by its number.See NetLicensingAPI for details:
+   * Gets notification by its number. See:
    * @see https://netlicensing.io/wiki/notification-services#get-notification
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * the notification number
    * @param number string
@@ -60,21 +61,22 @@ const notificationService: INotificationService = {
   ): Promise<NotificationEntity<SavedNotificationProps<T>>> {
     ensureNotEmpty(number, 'number');
 
-    const response = await Service.get(context, `${endpoint}/${number}`, {}, config);
+    const response = await Service.get(context, `${endpoint}/${segment(number)}`, {}, config);
     const item = response.data.items?.item.find((v) => v.type === type);
 
     return itemToNotification<SavedNotificationProps<T>>(item);
   },
 
   /**
-   * Returns notifications of a vendor.See NetLicensingAPI for details:
+   * Returns notifications of a vendor. See:
    * @see https://netlicensing.io/wiki/notification-services#notifications-list
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
-   * reserved for the future use, must be omitted / set to NULL
-   * @param filter string|null
+   * (optional) filter, an object or a ';'-separated 'key=value' text. Keys: page, items, sortorder, sortdirection
+   * and the properties of the entity. A key or value cannot contain ';' and a key cannot contain '='.
+   * @param filter object | string | null
    *
    * (optional) service request config
    * @param config
@@ -104,15 +106,15 @@ const notificationService: INotificationService = {
   },
 
   /**
-   * Creates new notification with given properties.See NetLicensingAPI for details:
+   * Creates new notification with given properties. See:
    * @see https://netlicensing.io/wiki/notification-services#create-notification
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * non-null properties will be taken for the new object, null properties will either stay null, or will
    * be set to a default value, depending on property.
-   * @param notification NetLicensing.Notification
+   * @param notification Notification
    *
    * (optional) service request config
    * @param config
@@ -134,17 +136,17 @@ const notificationService: INotificationService = {
   },
 
   /**
-   * Updates notification properties.See NetLicensingAPI for details:
+   * Updates notification properties. See:
    * @see https://netlicensing.io/wiki/notification-services#update-notification
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * notification number
    * @param number string
    *
    * non-null properties will be updated to the provided values, null properties will stay unchanged.
-   * @param notification NetLicensing.Notification
+   * @param notification Notification
    *
    * (optional) service request config
    * @param config
@@ -161,29 +163,30 @@ const notificationService: INotificationService = {
     ensureNotEmpty(number, 'number');
     ensureNotNull(notification, 'notification');
 
-    const response = await Service.post(context, `${endpoint}/${number}`, notification.serialize(), config);
+    const response = await Service.post(context, `${endpoint}/${segment(number)}`, notification.serialize(), config);
     const item = response.data.items?.item.find((v) => v.type === type);
 
     return itemToNotification<SavedNotificationProps<T>>(item);
   },
 
   /**
-   * Deletes notification.See NetLicensingAPI for details:
+   * Deletes notification. See:
    * @see https://netlicensing.io/wiki/notification-services#delete-notification
    *
    * determines the vendor on whose behalf the call is performed
-   * @param context NetLicensing.Context
+   * @param context Context
    *
    * notification number
    * @param number string
    *
-   * if true, any entities that depend on the one being deleted will be deleted too
+   * @deprecated NetLicensing has no forceCascade for this entity: the value is ignored and not sent
    * @param forceCascade boolean
    *
    * (optional) service request config
    * @param config
    *
-   * return boolean state of delete in promise
+   * the response in promise: NetLicensing answers a delete with 204, and refuses a missing entity with an
+   * NlicError (HTTP 400, NotFoundException)
    * @returns {Promise}
    */
   delete(
@@ -194,7 +197,7 @@ const notificationService: INotificationService = {
   ): Promise<AxiosResponse<NlicResponse>> {
     ensureNotEmpty(number, 'number');
 
-    return Service.delete(context, `${endpoint}/${number}`, { forceCascade: Boolean(forceCascade) }, config);
+    return Service.delete(context, `${endpoint}/${segment(number)}`, {}, config);
   },
 };
 

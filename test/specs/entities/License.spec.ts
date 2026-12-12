@@ -278,8 +278,6 @@ describe('License Entity', () => {
     expect(license.serialize()).toStrictEqual({
       number: '12345',
       name: 'Sample License',
-      price: '100',
-      currency: 'USD',
       active: 'true',
       hidden: 'false',
       licenseeNumber: 'ABC123',

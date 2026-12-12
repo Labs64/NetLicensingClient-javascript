@@ -23,6 +23,7 @@ export default <T extends object = LicenseProps>(item?: Item) => {
     licenseTemplateNumber: 'string',
     productModuleNumber: 'string',
     startDate: 'string',
+    timeVolume: 'number',
     inUse: 'boolean',
   });
 
