@@ -129,7 +129,7 @@ const Bundle = function <T extends object>(properties: BundleProps<T> = {} as Bu
         cast['licenseTemplateNumbers'] = props.licenseTemplateNumbers.join(',');
       }
 
-      return serialize({ ...props, ...cast }, { ignore: ['staleLicenseTemplateNumbers'] });
+      return serialize({ ...props, ...cast }, { ignore: ['staleLicenseTemplateNumbers', 'productNumber'] });
     },
   };
 

@@ -322,6 +322,9 @@ describe('Token entity', () => {
     const token = Token({
       active: true,
       number: 'T1',
+      vendorNumber: 'V1',
+      oAuth: 'x',
+      customerPortalURL: 'https://portal.example.com',
       expirationTime: new Date('2024-01-03T12:00:00.000Z'),
       tokenType: TokenType.SHOP,
       licenseeNumber: 'L1',

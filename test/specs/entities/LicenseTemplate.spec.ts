@@ -320,6 +320,7 @@ describe('LicenseTemplate Entity', () => {
   it('should be correct map', () => {
     const licenseTemplate = LicenseTemplate({
       number: 'LT123',
+      productModuleName: 'Module',
       name: 'Sample License Template',
       active: true,
       licenseType: LicenseType.TIMEVOLUME,

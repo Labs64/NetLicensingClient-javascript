@@ -161,7 +161,7 @@ const LicenseTemplate = function <T extends object>(
     },
 
     serialize(this: void): Record<string, string> {
-      return serialize(props, { ignore: ['inUse'] });
+      return serialize(props, { ignore: ['inUse', 'productModuleName'] });
     },
   };
 
