@@ -81,7 +81,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/eslint-plugin": "^1.6.28",
     "axios": "^1.22.0",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "eslint-plugin-import": "^2.32.0",
     "prettier": "^3.9.6",
     "tsup": "^8.5.1",
